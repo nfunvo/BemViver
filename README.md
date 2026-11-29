@@ -1,2 +1,2 @@
 # BemViver
-A group project for "Programação II" evaluation
+A project for "Programação II" evaluation
