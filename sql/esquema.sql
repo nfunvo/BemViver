@@ -1,14 +1,5 @@
 -- =====================================================================
 --  BemViver - esquema da base de dados (PostgreSQL)
---
---  1) Criar a base de dados (uma vez, ligado como postgres):
---         CREATE DATABASE bemviver;
---  2) Ligado a base "bemviver", executar este ficheiro:
---         psql -U postgres -d bemviver -f sql/esquema.sql
---     (ou no pgAdmin: Query Tool sobre a base bemviver, colar e executar)
---
---  Se ja tinha uma versao anterior da base de dados, apague-a e crie-a de novo:
---         DROP DATABASE bemviver;   CREATE DATABASE bemviver;
 -- =====================================================================
 
 -- crypt() e gen_salt(): usadas para guardar as palavras-passe com hash (bcrypt)
@@ -78,3 +69,4 @@ ON CONFLICT (id_actividade) DO NOTHING;
 -- GRANT SELECT, INSERT, UPDATE ON utilizador TO bemviver_app;
 -- GRANT SELECT, INSERT, DELETE ON treino, sessao_agendada TO bemviver_app;
 -- GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO bemviver_app;
+SELECT id_actividade, nome, categoria FROM actividade;
