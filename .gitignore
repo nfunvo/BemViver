@@ -1,4 +1,3 @@
-
 # Ficheiros de compilacao
 build/
 *.exe
@@ -7,6 +6,12 @@ build/
 
 # Configuracoes do editor
 .vscode/
+
+# Dados de ligacao a base de dados (contem a palavra-passe)
+config.txt
+
+# Bases de dados locais
+*.db
 
 # Ficheiros temporarios
 *.tmp

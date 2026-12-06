@@ -1,78 +1,46 @@
-
 #include "Autenticacao.h"
 
 #include <iostream>
 
 using namespace std;
 
-Autenticacao::Autenticacao(Database& database)
-    : bd(database) {
-}
+Autenticacao::Autenticacao(IRepositorio& novoRepositorio)
+    : repositorio(novoRepositorio) {}
 
-bool Autenticacao::nomeUtilizadorDisponivel(
-    const string& nomeUtilizador
-) {
-    pqxx::work transacao{bd.obterConexao()};
-
-    pqxx::result resultado = transacao.exec(
-        "SELECT id_utilizador FROM utilizador "
-        "WHERE LOWER(nome_utilizador) = LOWER($1)",
-        pqxx::params{nomeUtilizador}
-    );
-
-    transacao.commit();
-
-    return resultado.empty();
-}
-
-bool Autenticacao::registar(
-    const string& nomeUtilizador,
-    const string& palavraPasse
-) {
+bool Autenticacao::registar(const string& nomeUtilizador,
+                            const string& palavraPasse) {
     if (nomeUtilizador.empty() || palavraPasse.empty()) {
         cout << "Preencha todos os campos.\n";
         return false;
     }
 
-    if (!nomeUtilizadorDisponivel(nomeUtilizador)) {
+    if (nomeUtilizador.size() < 3 || nomeUtilizador.size() > 50) {
+        cout << "O nome de utilizador deve ter entre 3 e 50 caracteres.\n";
+        return false;
+    }
+
+    if (palavraPasse.size() < 6) {
+        cout << "A palavra-passe deve ter pelo menos 6 caracteres.\n";
+        return false;
+    }
+
+    if (repositorio.existeUtilizador(nomeUtilizador)) {
         cout << "Este nome de utilizador ja esta em uso.\n";
         return false;
     }
 
-    pqxx::work transacao{bd.obterConexao()};
-
-    transacao.exec(
-        "INSERT INTO utilizador "
-        "(nome_utilizador, password_hash) "
-        "VALUES ($1, crypt($2, gen_salt('bf', 12)))",
-        pqxx::params{nomeUtilizador, palavraPasse}
-    );
-
-    transacao.commit();
+    repositorio.criarUtilizador(nomeUtilizador, palavraPasse);
 
     cout << "Conta criada com sucesso!\n";
     return true;
 }
 
-int Autenticacao::login(
-    const string& nomeUtilizador,
-    const string& palavraPasse
-) {
-    pqxx::work transacao{bd.obterConexao()};
+int Autenticacao::login(const string& nomeUtilizador,
+                        const string& palavraPasse) {
+    int id = repositorio.validarLogin(nomeUtilizador, palavraPasse);
 
-    pqxx::result resultado = transacao.exec(
-        "SELECT id_utilizador FROM utilizador "
-        "WHERE LOWER(nome_utilizador) = LOWER($1) "
-        "AND password_hash = crypt($2, password_hash)",
-        pqxx::params{nomeUtilizador, palavraPasse}
-    );
-
-    transacao.commit();
-
-    if (resultado.empty()) {
+    if (id < 0) {
         cout << "Nome de utilizador ou palavra-passe incorrectos.\n";
-        return -1;
     }
-
-    return resultado[0]["id_utilizador"].as<int>();
+    return id;
 }

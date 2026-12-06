@@ -125,3 +125,7 @@ string lerData(const string& mensagem) {
         cout << "Data invalida. Use o formato DD/MM/AAAA (ex.: 15/11/2026).\n";
     }
 }
+
+string dataParaISO(const string& data) {
+    return data.substr(6, 4) + "-" + data.substr(3, 2) + "-" + data.substr(0, 2);
+}

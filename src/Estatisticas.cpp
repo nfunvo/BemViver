@@ -6,31 +6,31 @@
 
 using namespace std;
 
-int Estatisticas::totalTreinos(const vector<Treino>& treinos) {
-    return static_cast<int>(treinos.size());
+int Estatisticas::totalTreinos(const ListaTreinos& treinos) {
+    return treinos.tamanho();
 }
 
-int Estatisticas::totalMinutos(const vector<Treino>& treinos) {
+int Estatisticas::totalMinutos(const ListaTreinos& treinos) {
     int total = 0;
 
-    for (size_t i = 0; i < treinos.size(); i++) {
-        total += treinos[i].getDuracao();
+    for (const No* p = treinos.getInicio(); p != nullptr; p = p->proximo) {
+        total += p->dados.getDuracao();
     }
     return total;
 }
 
-double Estatisticas::mediaDuracao(const vector<Treino>& treinos) {
-    if (treinos.empty()) {
+double Estatisticas::mediaDuracao(const ListaTreinos& treinos) {
+    if (treinos.estaVazia()) {
         return 0.0;   // evita dividir por zero
     }
-    return static_cast<double>(totalMinutos(treinos)) / treinos.size();
+    return static_cast<double>(totalMinutos(treinos)) / treinos.tamanho();
 }
 
-string Estatisticas::actividadeMaisFrequente(const vector<Treino>& treinos) {
+string Estatisticas::actividadeMaisFrequente(const ListaTreinos& treinos) {
     map<string, int> contagens;   // nome da actividade -> numero de treinos
 
-    for (size_t i = 0; i < treinos.size(); i++) {
-        contagens[treinos[i].getNomeActividade()]++;
+    for (const No* p = treinos.getInicio(); p != nullptr; p = p->proximo) {
+        contagens[p->dados.getNomeActividade()]++;
     }
 
     string melhor = "";
@@ -46,30 +46,51 @@ string Estatisticas::actividadeMaisFrequente(const vector<Treino>& treinos) {
     return melhor;
 }
 
-void Estatisticas::mostrarMinutosPorMes(const vector<Treino>& treinos) {
+double Estatisticas::totalCalorias(const ListaTreinos& treinos,
+                                   const Catalogo& catalogo, double pesoKg) {
+    double total = 0.0;
+
+    for (const No* p = treinos.getInicio(); p != nullptr; p = p->proximo) {
+        const Actividade* actividade = catalogo.procurarPorId(p->dados.getIdActividade());
+
+        if (actividade != nullptr) {
+            total += actividade->calorias(p->dados.getDuracao(), pesoKg);
+        }
+    }
+    return total;
+}
+
+void Estatisticas::mostrarMinutosPorMes(const ListaTreinos& treinos) {
+    const char* nomesMeses[12] = {
+        "Janeiro", "Fevereiro", "Marco", "Abril", "Maio", "Junho",
+        "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+    };
+
     // A chave e "AAAA/MM" (e nao "MM/AAAA") para o map ordenar cronologicamente.
     map<string, int> minutos;
 
-    for (size_t i = 0; i < treinos.size(); i++) {
-        string data = treinos[i].getData();                  // DD/MM/AAAA
+    for (const No* p = treinos.getInicio(); p != nullptr; p = p->proximo) {
+        string data = p->dados.getData();                    // DD/MM/AAAA
         string chave = data.substr(6, 4) + "/" + data.substr(3, 2);
-        minutos[chave] += treinos[i].getDuracao();
+        minutos[chave] += p->dados.getDuracao();
     }
 
     cout << "\nMinutos por mes:\n";
 
     for (map<string, int>::const_iterator it = minutos.begin();
          it != minutos.end(); ++it) {
-        string mes = it->first.substr(5, 2);
+        int mes = stoi(it->first.substr(5, 2));
         string ano = it->first.substr(0, 4);
-        cout << "  " << mes << "/" << ano << ": " << it->second << " min\n";
+        cout << "  " << nomesMeses[mes - 1] << " de " << ano
+             << ": " << it->second << " min\n";
     }
 }
 
-void Estatisticas::mostrarResumo(const vector<Treino>& treinos) {
+void Estatisticas::mostrarResumo(const ListaTreinos& treinos,
+                                 const Catalogo& catalogo, double pesoKg) {
     cout << "\n===== ESTATISTICAS =====\n";
 
-    if (treinos.empty()) {
+    if (treinos.estaVazia()) {
         cout << "Ainda nao ha treinos registados.\n";
         return;
     }
@@ -78,6 +99,15 @@ void Estatisticas::mostrarResumo(const vector<Treino>& treinos) {
     cout << "Tempo total: " << totalMinutos(treinos) << " minutos\n";
     printf("Duracao media: %.1f minutos\n", mediaDuracao(treinos));
     cout << "Actividade mais frequente: " << actividadeMaisFrequente(treinos) << endl;
+
+    if (pesoKg > 0) {
+        printf("Calorias estimadas: %.0f kcal (valor aproximado)\n",
+               totalCalorias(treinos, catalogo, pesoKg));
+    } else {
+        cout << "Registe o seu peso (opcao 1) para ver as calorias estimadas.\n";
+    }
+
+    cout << "Treinos registados nesta sessao: " << Treino::getTotalRegistados() << endl;
 
     mostrarMinutosPorMes(treinos);
 }

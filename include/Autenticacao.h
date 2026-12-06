@@ -2,29 +2,23 @@
 #define AUTENTICACAO_H
 
 #include <string>
-#include "Database.h"
+#include "IRepositorio.h"
 
+// Regras de registo e login. Nao conhece SQL: fala com o IRepositorio.
 class Autenticacao {
-    private:
-        Database& bd;
+private:
+    IRepositorio& repositorio;
 
-        bool nomeUtilizadorDisponivel(
-            const std::string& nomeUtilizador
-        );
+public:
+    explicit Autenticacao(IRepositorio& novoRepositorio);
 
-    public:
-        explicit Autenticacao(Database& database);
+    // true se a conta foi criada
+    bool registar(const std::string& nomeUtilizador,
+                  const std::string& palavraPasse);
 
-        bool registar(
-            const std::string& nomeUtilizador,
-            const std::string& password
-        );
-
-        int login(
-            const std::string& nomeUtilizador,
-            const std::string& password
-        );
-
+    // devolve o id do utilizador, ou -1 se os dados estiverem errados
+    int login(const std::string& nomeUtilizador,
+              const std::string& palavraPasse);
 };
 
 #endif

@@ -1,4 +1,3 @@
-
 #include "Database.h"
 
 Database::Database(const std::string& dadosLigacao)

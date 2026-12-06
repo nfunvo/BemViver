@@ -1,30 +1,56 @@
 #ifndef SISTEMA_H
 #define SISTEMA_H
 
-#include <vector>
+#include "Autenticacao.h"
 #include "Catalogo.h"
-#include "Treino.h"
+#include "FilaSessoes.h"
+#include "IRepositorio.h"
+#include "ListaTreinos.h"
+#include "PilhaDesfazer.h"
 #include "Utilizador.h"
 
-// Coordena o programa: guarda os dados (utilizador, catalogo, treinos)
-// e liga o menu as restantes classes. Nao faz calculos nem leitura de baixo nivel.
+// Coordena o programa: guarda os dados da sessao e liga o menu as restantes
+// classes. Nao tem SQL (usa o IRepositorio), nem calculos (usa as Estatisticas).
 class Sistema {
 private:
+    IRepositorio& repositorio;
+    Autenticacao autenticacao;
+
+    // Dados do utilizador com sessao iniciada (copia em memoria da base de dados)
     Utilizador utilizador;
     Catalogo catalogo;
-    std::vector<Treino> treinos;   // a substituir por lista ligada na fase seguinte
+    ListaTreinos treinos;
+    PilhaDesfazer desfazer;
+    FilaSessoes sessoes;
 
-    void mostrarMenu() const;
+    // ---- entrada ----
+    void menuEntrada();
+    void mostrarMenuEntrada() const;
+    bool entrar();
+    void criarConta();
+
+    // ---- sessao ----
+    void carregarDados();
+    void terminarSessao();
+    void menuPrincipal();
+    void mostrarMenuPrincipal() const;
+
+    // ---- opcoes do menu principal ----
     void registarDados();
     void verDados() const;
     void verActividades() const;
     void registarTreino();
     void verTreinos() const;
+    void removerTreino();
+    void desfazerUltimoTreino();
+    void agendarSessao();
+    void verSessoes() const;
+    void concluirProximaSessao();
     void verEstatisticas() const;
 
 public:
-    Sistema();
-    void executar();   // ciclo principal do menu
+    explicit Sistema(IRepositorio& novoRepositorio);
+    void executar();
 };
 
 #endif
