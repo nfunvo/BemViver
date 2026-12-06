@@ -1,4 +1,0 @@
-# Copie este ficheiro para config.txt e preencha os dados.
-# NAO envie o config.txt para o Git (ja esta no .gitignore).
-# Execute o programa a partir da pasta do projecto.
-host=localhost port=5432 dbname=bemviver user=bemviver_app password=ALTERE_ISTO
