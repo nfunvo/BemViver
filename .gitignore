@@ -1,5 +1,6 @@
 # Ficheiros de compilacao
 build/
+entrega/
 *.exe
 *.o
 *.obj
